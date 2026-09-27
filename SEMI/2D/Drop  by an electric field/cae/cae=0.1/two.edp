@@ -1,0 +1,174 @@
+
+include "Cube.idp"
+load "MUMPS_seq"
+load "Element_Mixte"
+load "iovtk"
+
+real sigma1=5.0/100,sigma2=1.0/100;
+real epsilon1=0.1/100,epsilon2=2.0/100;
+real Cae=0.1;
+
+real M1=0.1,k=0.006,width=0.006,we=1.0,re=1.0,eta=1.0,pe=1.0;
+real  S1=10.0,lamada1=1.0,lamada2=1.0;
+
+
+
+//example1
+func  rhoeexact= 0;
+func  psiexact = 0;
+func  u1exact=0;
+func  u2exact=0;
+func  pexact=0;
+func  c1exact=0.5*(1+tanh((1.0/4-sqrt((x-0.5)^2+(y-0.5)^2))/(sqrt(2)*width)));
+
+
+real left = 0.0;
+real right = 1.0;
+real bottom = 0.0;
+real top = 1.0;
+real Tinital = 0.0;
+real Tend = 50.0;
+
+
+int Nx = 128 ;
+int Ny = 128 ;
+
+real h = 1.0/Nx;
+real dt=0.001;
+mesh Th = square(Nx, Ny, [left+(right-left)*x, bottom+(top-bottom)*y]);
+
+real[int] EE(Tend/dt+1);
+real[int] ELEenergy(Tend/dt+1);
+real[int] CHenergy(Tend/dt+1);
+
+    fespace Xh(Th,P1b,periodic=[[2,y],[4,y]]);
+    Xh u1,u2,u1hat,u2hat,v1,v2;
+    Xh u1old,u2old,u1e,u2e;
+    fespace Mh(Th,P1,periodic=[[2,y],[4,y]]);
+    Mh c1,mu1,b1,x1;
+    Mh c1old;
+    fespace Wh(Th,P1);
+    Wh rhoe,psi,w,q;
+    Wh rhoeold,psiold,psie;
+    fespace Qh(Th,P1,periodic=[[2,y],[4,y]]);
+    Qh p,m,pold;
+
+
+
+
+    macro f(x) (x*(x-0.5)*(x-1))//
+    macro F(x) 0.25*x^2*(1-x)^2//
+    
+    problem CC1([c1,mu1],[b1,x1])=
+    int2d(Th)(c1*b1/dt)-int2d(Th)(c1old*b1/dt) //(Dtc,b)
+    +int2d(Th)(u1old*dx(c1old)*b1+u2old*dy(c1old)*b1) //(u^n * gard c^n+1 ,b)
+    +int2d(Th)(dt*lamada2*(1.0/we)*(c1old*c1old)*(dx(mu1)*dx(b1)+dy(mu1)*dy(b1)))
+    +int2d(Th)((M1*(1.0/pe))*(dx(mu1)*dx(b1)+dy(mu1)*dy(b1))) //M(gard mu,gard b)
+    +int2d(Th)(mu1*x1) //(mu,x)
+    -int2d(Th)(f(c1old)*x1) //(f,x)
+    -int2d(Th)(S1*(c1*x1))+int2d(Th)(S1*(c1old*x1)) //S(c1-c1,x)
+    -int2d(Th)(k*width*(dx(c1)*dx(x1)+dy(c1)*dy(x1)))
+    +int2d(Th)((0.5*Cae*(epsilon1-epsilon2))*(dx(psiold)*dx(psiold)*x1+dy(psiold)*dy(psiold)*x1)); 
+
+    problem CC2([rhoe,psi],[q,w])=
+    int2d(Th)((epsilon1*c1+epsilon2*(1-c1))*(dx(psi)*dx(w)+dy(psi)*dy(w))) //(epsilon gard psi , gard w)        
+    -int2d(Th)(rhoe*w) //(rhoe , w)
+    +int2d(Th)(rhoe*q/dt)-int2d(Th)(rhoeold*q/dt)  //(Dtrhoe , q)          
+    +int2d(Th)(u1old*dx(rhoeold)*q+u2old*dy(rhoeold)*q) //(u^n * gard rhoe^n+1 , q)
+    +int2d(Th)(dt*Cae*(1.0/we)*lamada1*(rhoeold*rhoeold)*(dx(psi)*dx(q)+dy(psi)*dy(q)))
+    +int2d(Th)((sigma1*c1old+sigma2*(1-c1old))*(dx(psi)*dx(q)+dy(psi)*dy(q))) //(sigma gard psi , gard q)
+    +on(1,psi=0)
+    +on(3,psi=1.0);
+
+    problem CC3([u1hat,u2hat],[v1,v2])=
+    int2d(Th)((u1hat*v1+u2hat*v2)/dt)-int2d(Th)((u1old*v1+u2old*v2)/dt) //(Dtu,v)
+    +int2d(Th)(u1old*dx(u1hat)*v1+u2old*dy(u1hat)*v1+u1old*dx(u2hat)*v2+u2old*dy(u2hat)*v2) //(u^n * gard u^n+1 , v)
+    +int2d(Th)((1.0/we)*(dx(pold)*v1+dy(pold)*v2)) //(gard p,v)
+    +int2d(Th)((1.0/we)*lamada2*(c1old*dx(mu1)*v1+c1old*dy(mu1)*v2)) //(c^n * gard mu^n+1 , v) 
+    +int2d(Th)((1.0/we)*Cae*lamada1*(rhoeold*dx(psi)*v1+rhoeold*dy(psi)*v2)) //(rhoe^n * gard psi^n+1 , v)
+    +int2d(Th)((1.0/re)*(dx(u1hat)*dx(v1)+dy(u1hat)*dy(v1)+dx(u2hat)*dx(v2)+dy(u2hat)*dy(v2))) //(gard u^n+1 , gard v)
+    +on(1,3,u1hat=0,u2hat=0);
+
+    problem CC4([p],[m])=
+    int2d(Th)((1.0/we)*(dx(p)*dx(m)+dy(p)*dy(m)))
+    +int2d(Th)((dx(u1hat)*m+dy(u2hat)*m)/dt)
+    -int2d(Th)((1.0/we)*(dx(pold)*dx(m)+dy(pold)*dy(m)));
+
+  
+    real t = Tinital;
+
+
+    c1old=c1exact;
+    rhoeold=rhoeexact;
+    psiold=psiexact;
+    u1old=u1exact;
+    u2old=u2exact; 
+    pold=pexact;
+
+    plot(c1old, wait=0, fill=1, value = 1);
+    int[int] Order = [1,1,1,1,1,1];
+    string DataName = "u p c1 mu1 rhoe psi";
+    string FileName = "two";
+    savevtk(FileName+"Init"+".vtu",Th,[u1,u2],p,c1old,mu1,rhoe,psi,dataname=DataName, order=Order);
+
+    EE[0]=0.5*Cae*(1.0/we)*lamada1*int2d(Th)((epsilon1*c1old+epsilon2*(1-c1old))*(dx(psiold)*dx(psiold)+dy(psiold)*dy(psiold)))
+            +lamada2*(1.0/we)*int2d(Th)(F(c1old))
+            +0.5*(1.0/we)*lamada2*k*width*int2d(Th)(dx(c1old)*dx(c1old)+dy(c1old)*dy(c1old))
+            +0.5*int2d(Th)(u1old*u1old+u2old*u2old)
+            +0.5*dt*dt*(1.0/we)*(1.0/we)*int2d(Th)(dx(pold)*dx(pold)+dy(pold)*dy(pold));
+
+    ELEenergy[0]=0.5*Cae*(1.0/we)*lamada1*int2d(Th)((epsilon1*c1old+epsilon2*(1-c1old))*(dx(psiold)*dx(psiold)+dy(psiold)*dy(psiold)));
+    CHenergy[0]=lamada2*(1.0/we)*int2d(Th)(F(c1old))
+            +0.5*(1.0/we)*lamada2*k*width*int2d(Th)(dx(c1old)*dx(c1old)+dy(c1old)*dy(c1old))
+           ;
+       
+       
+    for (int mm = 0;mm < Tend/dt; mm++)
+    {
+        t = t+dt;
+
+        CC1;
+       
+        CC2;
+
+        CC3;
+
+        CC4;
+        
+
+        u1=u1hat-(1.0/we)*dt*dx(p)+(1.0/we)*dt*dx(pold);
+        u2=u2hat-(1.0/we)*dt*dy(p)+(1.0/we)*dt*dy(pold);
+         
+        c1old=c1;
+        rhoeold=rhoe;
+        psiold=psi;
+        pold=p;
+        u1old=u1;
+        u2old=u2;
+        ELEenergy[mm+1]=0.5*lamada1*(1.0/we)*Cae*int2d(Th)((epsilon1*c1+epsilon2*(1-c1))*(dx(psi)*dx(psi)+dy(psi)*dy(psi)));
+        
+        CHenergy[mm+1]=lamada2*(1.0/we)*int2d(Th)(F(c1))
+            +0.5*lamada2*(1.0/we)*k*width*int2d(Th)(dx(c1)*dx(c1)+dy(c1)*dy(c1))
+          ;
+        EE[mm+1]=ELEenergy[mm+1]+CHenergy[mm+1]
+            +0.5*int2d(Th)(u1*u1+u2*u2)
+            +0.5*(1.0/we)*(1.0/we)*dt*dt*int2d(Th)(dx(p)*dx(p)+dy(p)*dy(p));
+      cout<<"----------------------------------"<<endl;
+      cout<<"t="<<t<<endl; 
+      cout<<"Eenergy="<<EE[mm+1]<<endl; 
+      plot(c1old, wait=0, fill=1, value = 1); 
+    if(mm%500==0) 
+  {
+	    savevtk(FileName+t+".vtu", Th, [u1,u2], p, c1, mu1, rhoe,psi,dataname=DataName, order=Order);   
+    }
+    }
+    savevtk(FileName+"T.vtu",Th,[u1,u2],p,c1,mu1, rhoe,psi,dataname=DataName, order=Order);
+
+ofstream outfile("energy.txt");
+ outfile << "Time" << " " << "EE" << " " << "ELEenergy" << " " << "CHenergy" << endl;
+
+for (int i = 0; i < EE.n; i++) {
+    outfile << i*dt << " " << EE[i] <<" "<<ELEenergy[i]<<"  "<<CHenergy[i]<<endl;
+}
+    
+

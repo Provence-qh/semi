@@ -1,0 +1,226 @@
+
+include "Cube.idp"
+load "MUMPS_seq"
+load "Element_Mixte"
+load "iovtk"
+load "msh3"
+
+real k=0.01,width=0.0125,M=1.0;
+real we=1.0,eta=1.0,re=1.0;
+real S1=40.0,lamada1=1.0,lamada2=1.0;
+real cae=0.001;
+
+real sigma1=5.0/100,sigma2=3.0/100,sigma3=1.0/100;
+real epsilon1=50.0/100,epsilon2=25.0/100,epsilon3=1.0/100;
+
+
+func  u1exact = 0;
+func  u2exact = 0;
+func  u3exact = 0;
+func  pexact  = 0 ;
+func  rhoeexact = 0;
+func  psiexact = 0; 
+
+
+real left = 0.0;
+real right = 0.5;
+real bottom = 0.0;
+real top = 0.5;
+real front = 0.1;
+real back = 0.0;
+real Tinital = 0.0;
+real Tend = 1000.0;
+
+real dt=0.001;
+
+real Nx = 30;
+real Ny = 6;
+real Nz = 30;
+
+mesh3 Th = cube(Nx, Ny, Nz, [left+(right-left)*x,back+(front-back)* y,bottom+(top-bottom)*z]);
+fespace Xh(Th,P1b3d,periodic=[[1,x,z],[3,x,z],[2,y,z],[4,y,z],[5,x,y],[6,x,y]]);
+        Xh u1,u2,u3,v1,v2,v3;
+        Xh u1old,u2old,u3old;
+        Xh u1hat,u2hat,u3hat;
+fespace Mh(Th,P13d,periodic=[[1,x,z],[3,x,z],[2,y,z],[4,y,z],[5,x,y],[6,x,y]]);
+        Mh c1,mu1,b1,x1;
+        Mh c1old;
+        Mh c2,mu2,b2,x2;
+        Mh c2old;
+        Mh c3,mu3,b3,x3;
+        Mh c3old;
+fespace Wh(Th,P13d,periodic=[[1,x,z],[3,x,z],[2,y,z],[4,y,z]]);
+        Wh rhoe,q;
+        Wh psi,w;
+        Wh rhoeold,psiold;
+fespace Ph(Th,P13d,periodic=[[1,x,z],[3,x,z],[2,y,z],[4,y,z],[5,x,y],[6,x,y]]);
+        Ph p,m,p1,pexactnorm,pold;
+
+
+fespace Vh(Th, P1);
+Vh r0, r1, r2; 
+randinit(time());
+
+
+for (int ri = 0; ri < Vh.ndof; ri++) {
+    r0[][ri] = 2 * randreal1() - 1; 
+    r1[][ri] = 2 * randreal1() - 1;
+    r2[][ri] = 2 * randreal1() - 1;
+}
+
+
+// plot(r0, wait=0, fill=true, value=true);
+// plot(r1, wait=0, fill=true, value=true);
+// plot(r2, wait=0, fill=true, value=true);
+
+
+Vh c1exact = (0.5 + 0.001 * r0) / (0.5 + 0.001 * r0 + 0.5 + 0.001 * r1 + 0.5 + 0.001 * r2);
+Vh c2exact = (0.5 + 0.001 * r1) / (0.5 + 0.001 * r0 + 0.5 + 0.001 * r1 + 0.5 + 0.001 * r2);
+Vh c3exact = (0.5 + 0.001 * r2) / (0.5 + 0.001 * r0 + 0.5 + 0.001 * r1 + 0.5 + 0.001 * r2);
+
+
+// plot(c1exact, wait=true, fill=true, value=true);
+// plot(c2exact, wait=true, fill=true, value=true);
+// plot(c3exact, wait=true, fill=true, value=true);
+
+macro f(x) (x*(x-0.5)*(x-1))//
+
+problem CC1([c1,mu1,c2,mu2,c3,mu3],[b1,x1,b2,x2,b3,x3])=
+    int3d(Th)(c1*b1/dt)-int3d(Th)(c1old*b1/dt)
+    +int3d(Th)(u1old*dx(c1old)*b1+u2old*dy(c1old)*b1+u3old*dz(c1old)*b1)
+    +int3d(Th)(dt*lamada2*(c1old*(c1old*(dx(mu1))+c2old*(dx(mu2))+c3old*dx(mu3))*dx(b1)
+                           +c1old*(c1old*(dy(mu1))+c2old*(dy(mu2))+c3old*dy(mu3))*dy(b1)
+                           +c1old*(c1old*(dz(mu1))+c2old*(dz(mu2))+c3old*(dz(mu3)))*dz(b1)))                    
+    +int3d(Th)(M*(dx(mu1)*dx(b1)+dy(mu1)*dy(b1)+dz(mu1)*dz(b1)))
+    +int3d(Th)(0.5*cae*epsilon1*(dx(psiold)*dx(psiold)*x1+dy(psiold)*dy(psiold)*x1+dz(psiold)*dz(psiold)*x1))
+    +int3d(Th)(mu1*x1)
+    -int3d(Th)(f(c1old)*x1)
+    -int3d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x1)
+    -int3d(Th)(S1*(c1*x1))+int3d(Th)(S1*(c1old*x1))
+    -int3d(Th)(k*width*(dx(c1)*dx(x1)+dy(c1)*dy(x1)+dz(c1)*dz(x1)))
+    
+
+    +int3d(Th)(c2*b2/dt)-int3d(Th)(c2old*b2/dt)
+    +int3d(Th)(u1old*dx(c2old)*b2+u2old*dy(c2old)*b2+u3old*dz(c2old)*b2)
+    +int3d(Th)(dt*lamada2*(c2old*(c1old*(dx(mu1))+c2old*(dx(mu2))+c3old*dx(mu3))*dx(b2)
+                           +c2old*(c1old*(dy(mu1))+c2old*(dy(mu2))+c3old*dy(mu3))*dy(b2)
+                           +c2old*(c1old*(dz(mu1))+c2old*(dz(mu2))+c3old*(dz(mu3)))*dz(b2)))
+    +int3d(Th)(M*(dx(mu2)*dx(b2)+dy(mu2)*dy(b2)+dz(mu2)*dz(b2)))
+    +int3d(Th)(mu2*x2)
+    -int3d(Th)(f(c2old)*x2)
+    -int3d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x2)
+    -int3d(Th)(S1*(c2*x2))+int3d(Th)(S1*(c2old*x2))
+    -int3d(Th)(k*width*(dx(c2)*dx(x2)+dy(c2)*dy(x2)+dz(c2)*dz(x2)))
+    +int3d(Th)(0.5*cae*epsilon2*(dx(psiold)*dx(psiold)*x2+dy(psiold)*dy(psiold)*x2+dz(psiold)*dz(psiold)*x2))
+
+
+    +int3d(Th)(c3*b3/dt)-int3d(Th)(c3old*b3/dt)
+    +int3d(Th)(u1old*dx(c3old)*b3+u2old*dy(c3old)*b3+u3old*dz(c3old)*b3)
+    +int3d(Th)(dt*lamada2*(c3old*(c1old*(dx(mu1))+c2old*(dx(mu2))+c3old*dx(mu3))*dx(b3)
+                           +c3old*(c1old*(dy(mu1))+c2old*(dy(mu2))+c3old*dy(mu3))*dy(b3)
+                           +c3old*(c1old*(dz(mu1))+c2old*(dz(mu2))+c3old*(dz(mu3)))*dz(b3)))
+    +int3d(Th)(M*(dx(mu3)*dx(b3)+dy(mu3)*dy(b3)+dz(mu3)*dz(b3)))
+    +int3d(Th)(mu3*x3)
+    -int3d(Th)(f(c3old)*x3)
+    -int3d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x3)
+    -int3d(Th)(S1*(c3*x3))+int3d(Th)(S1*(c3old*x3))
+    -int3d(Th)(k*width*(dx(c3)*dx(x3)+dy(c3)*dy(x3)+dz(c3)*dz(x3)))
+    +int3d(Th)(0.5*cae*epsilon3*(dx(psiold)*dx(psiold)*x3+dy(psiold)*dy(psiold)*x3+dz(psiold)*dz(psiold)*x3))
+
+    ;
+
+problem CC2([rhoe,psi],[q,w])=
+    int3d(Th)(rhoe*q/dt)-int3d(Th)(rhoeold*q/dt)
+    +int3d(Th)(u1old*dx(rhoeold)*q+u2old*dy(rhoeold)*q+u3old*dz(rhoeold)*q)
+    +int3d(Th)(cae*dt*lamada1*(rhoeold*rhoeold)*(dx(psi)*dx(q)+dy(psi)*dy(q)+dz(psi)*dz(q)))
+    +int3d(Th)((sigma1*c1old+sigma2*c2old+sigma3*(1-c1old-c2old))*(dx(psi)*dx(q)+dy(psi)*dy(q)+dz(psi)*dz(q)))
+
+    +int3d(Th)((epsilon1*c1+epsilon2*c2+epsilon3*(1-c1-c2))*(dx(psi)*dx(w)+dy(psi)*dy(w)+dz(psi)*dz(w)))
+    -int3d(Th)(rhoe*w)
+    +on(5,psi=0)
+    +on(6,psi=1.0)
+
+    ; 
+    
+
+
+problem CC3([u1hat,u2hat,u3hat],[v1,v2,v3])=
+    int3d(Th)((u1hat*v1+u2hat*v2+u3hat*v3)/dt)
+    -int3d(Th)((u1old*v1+u2old*v2+u3old*v3)/dt)
+    +int3d(Th)(u1old*dx(u1hat)*v1+u2old*dy(u1hat)*v1+u3old*dz(u1hat)*v1)
+    +int3d(Th)(u1old*dx(u2hat)*v2+u2old*dy(u2hat)*v2+u3old*dz(u2hat)*v2)
+    +int3d(Th)(u1old*dx(u3hat)*v3+u2old*dy(u3hat)*v3+u3old*dz(u3hat)*v3)
+    +int3d(Th)((dx(pold)*v1+dy(pold)*v2+dz(pold)*v3))
+
+    +int3d(Th)(lamada2*(c1old*dx(mu1)*v1+c1old*dy(mu1)*v2+c1old*dz(mu1)*v3))
+    +int3d(Th)(lamada2*(c2old*dx(mu2)*v1+c2old*dy(mu2)*v2+c2old*dz(mu2)*v3))
+    +int3d(Th)(lamada2*(c3old*dx(mu3)*v1+c3old*dy(mu3)*v2+c3old*dz(mu3)*v3))
+
+    +int3d(Th)(lamada1*cae*(rhoeold*dx(psi)*v1+rhoeold*dy(psi)*v2+rhoeold*dz(psi)*v3))
+    +int3d(Th)((1.0/re)*(dx(u1hat)*dx(v1)+dy(u1hat)*dy(v1)+dz(u1hat)*dz(v1)))
+    +int3d(Th)((1.0/re)*(dx(u2hat)*dx(v2)+dy(u2hat)*dy(v2)+dz(u2hat)*dz(v2)))
+    +int3d(Th)((1.0/re)*(dx(u3hat)*dx(v3)+dy(u3hat)*dy(v3)+dz(u3hat)*dz(v3)))
+    ;
+
+problem CC4([p],[m])=
+    int3d(Th)(dx(p)*dx(m)+dy(p)*dy(m)+dz(p)*dz(m))
+    +int3d(Th)((dx(u1hat)*m+dy(u2hat)*m+dz(u3hat)*m)/dt)
+    -int3d(Th)(dx(pold)*dx(m)+dy(pold)*dy(m)+dz(pold)*dz(m));
+
+
+    real t = Tinital;
+
+    c1old=c1exact;
+    c2old=c2exact;
+    c3old=c3exact;
+    u1old=u1exact;
+    u2old=u2exact;
+    u3old=u3exact;
+    psiold=psiexact;
+    rhoeold=rhoeexact; 
+    pold=pexact;
+
+    int[int] Order = [1,1,1,1,1,1];
+    string DataName = " c1 c2 c3  psi";
+    string FileName = "3d-SD-EHTD";
+    savevtk(FileName+"Init"+".vtu",Th,c1old,c2old,c3old,psi,dataname=DataName, order=Order);
+
+    
+    for (int mm = 0;mm < Tend/dt; mm++)
+    {
+        t = t+dt;
+       
+        CC1;
+        CC2;
+        CC3;
+        CC4;
+
+        u1=u1hat-dt*dx(p)+dt*dx(pold);
+        u2=u2hat-dt*dy(p)+dt*dy(pold);
+        u3=u3hat-dt*dz(p)+dt*dz(pold);
+
+        c1old=c1;c2old=c2;c3old=c3;
+        rhoeold=rhoe;
+        psiold=psi;
+        u1old=u1;
+        u2old=u2;
+        u3old=u3;
+        pold=p;
+
+      cout<<"----------------------------------"<<endl;
+      cout<<"dt="<<dt<<"t="<<t<<endl; 
+
+    //    plot(c1old, wait=0, fill=1, value = 1);
+    //    plot(c2old, wait=0, fill=1, value = 1);
+    //     plot(c3old, wait=0, fill=1, value = 1);
+
+       if(mm%500==0) 
+        {
+            savevtk(FileName+t+".vtu", Th,  c1,c2,c3,psi,dataname=DataName, order=Order);
+        }
+
+    }
+
+    savevtk(FileName+"T.vtu",Th,c1,c2,c3,psi,dataname=DataName, order=Order);
+
+   

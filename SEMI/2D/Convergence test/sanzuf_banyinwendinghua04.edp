@@ -1,0 +1,385 @@
+
+real sigma1=1.0;
+real M=0.1,k=1.0,width=1.0,Rg=1.0,T=1.0,Vm=1.0,we=1.0,re=1.0,eta=1.0;
+real epsilon1=1.0;
+real  S1=4.0,S2=4.0,S3=4.0;
+real lamada1=1.0,lamada2=1.0;
+
+func real u1exact (real t){return sin(pi*x)^2*sin(2*pi*y)*sin(t);}
+func real u2exact(real t){return -sin(2*pi*x)*sin(pi*y)^2*sin(t);}
+func real pexact(real t){return cos(pi*x)*cos(pi*y)*sin(t);}
+func real rhoeexact(real t){return cos(pi*x)*cos(pi*y)*sin(t);}
+func real psiexact(real t){return cos(pi*x)*cos(pi*y)*sin(t);}
+
+func real c1exact(real t){return (3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10;}
+func real c2exact(real t){return (3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10;}
+func real c3exact(real t){return (3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10;}
+
+
+
+func real f11exact(real t){return M*(k*width*((24*pi^4*exp(-2*t)*cos(pi*x)^2*cos(2*pi*y)^2)/5 - (36*pi^4*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2)/5 - (24*pi^4*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2)/5 + (36*pi^4*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/5) - (2*pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (2*pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (2*pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (12*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 - (12*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/25 - (12*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 + (2*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (2*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) + M*(k*width*((24*pi^4*exp(-2*t)*cos(pi*x)^2*cos(2*pi*y)^2)/5 - (24*pi^4*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2)/5 - (216*pi^4*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2)/5 + (216*pi^4*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/5) + (pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (6*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (6*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (6*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 + (8*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (8*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (8*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - (3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/5 + 2*pi*cos(pi*x)*sin(pi*x)*sin(2*pi*y)*sin(t)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10) - 2*pi*cos(pi*y)*sin(2*pi*x)*sin(pi*y)*sin(t)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10) + (3*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)^3*sin(2*pi*y)^3*sin(t))/5 - (6*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*x)*sin(pi*y)^2*sin(2*pi*y)*sin(t))/5 ;}
+func real f12exact(real t){return  M*(k*width*((24*pi^4*exp(-2*t)*cos(2*pi*x)^2*cos(pi*y)^2)/5 - (216*pi^4*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2)/5 - (24*pi^4*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2)/5 + (216*pi^4*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/5) + (pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (6*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (6*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/25 + (6*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 - (pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) + M*(k*width*((24*pi^4*exp(-2*t)*cos(2*pi*x)^2*cos(pi*y)^2)/5 - (24*pi^4*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2)/5 - (36*pi^4*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2)/5 + (36*pi^4*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/5) - (2*pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (2*pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (2*pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (12*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 - (12*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 - (12*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 - (4*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (2*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - (3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/5 + 2*pi*cos(pi*x)*sin(pi*x)*sin(2*pi*y)*sin(t)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10) - 2*pi*cos(pi*y)*sin(2*pi*x)*sin(pi*y)*sin(t)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10) - (3*pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^3*sin(pi*y)^3*sin(t))/5 + (6*pi*exp(-2*t)*cos(2*pi*x)*sin(pi*x)^2*sin(2*pi*x)*sin(pi*y)^2*sin(2*pi*y)*sin(t))/5;}
+func real f13exact(real t){return M*(k*width*((96*pi^4*exp(-2*t)*cos(2*pi*x)^2*cos(2*pi*y)^2)/5 - (288*pi^4*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2)/5 - (96*pi^4*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2)/5 + (288*pi^4*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/5) + (pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (pi^2*exp(-2*t)*cos(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (6*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (6*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/25 + (6*pi^2*exp(-4*t)*cos(pi*x)^2*sin(pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*x)^2*sin(2*pi*x)^2*sin(2*pi*y)^4*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 - (pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) + M*(k*width*((96*pi^4*exp(-2*t)*cos(2*pi*x)^2*cos(2*pi*y)^2)/5 - (96*pi^4*exp(-2*t)*cos(2*pi*x)^2*sin(2*pi*y)^2)/5 - (288*pi^4*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2)/5 + (288*pi^4*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/5) + (pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (pi^2*exp(-2*t)*cos(pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (4*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(pi*x)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (8*pi^2*exp(-2*t)*cos(2*pi*y)^2*sin(2*pi*x)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (6*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5))/25 + (6*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 + (6*pi^2*exp(-4*t)*cos(pi*y)^2*sin(2*pi*x)^4*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/25 + (24*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/25 - (48*pi^2*exp(-4*t)*cos(2*pi*y)^2*sin(2*pi*x)^4*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/25 - (4*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (4*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi^2*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (8*pi^2*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - (3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/5 + 2*pi*cos(pi*x)*sin(pi*x)*sin(2*pi*y)*sin(t)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10) - 2*pi*cos(pi*y)*sin(2*pi*x)*sin(pi*y)*sin(t)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10) + (6*pi*exp(-2*t)*cos(2*pi*x)*sin(pi*x)^2*sin(2*pi*x)*sin(2*pi*y)^3*sin(t))/5 - (6*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^3*sin(pi*y)^2*sin(2*pi*y)*sin(t))/5;}
+func real f2exact(real t){return sin(pi*x)^2*sin(2*pi*y)*cos(t) - ((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*(k*width*((12*pi^3*exp(-2*t)*cos(2*pi*x)*cos(pi*y)^2*sin(2*pi*x))/5 - (108*pi^3*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2)/5) + (pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - ((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*(k*width*((48*pi^3*exp(-2*t)*cos(2*pi*x)*cos(2*pi*y)^2*sin(2*pi*x))/5 - (144*pi^3*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2)/5) + (pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - ((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*(k*width*((24*pi^3*exp(-2*t)*cos(pi*x)*cos(2*pi*y)^2*sin(pi*x))/5 - (36*pi^3*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2)/5) - (2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - 2*pi^2*cos(pi*x)^2*sin(2*pi*y)*sin(t) + 6*pi^2*sin(pi*x)^2*sin(2*pi*y)*sin(t) - pi*cos(pi*y)*sin(pi*x)*sin(t) - pi*cos(pi*x)*cos(pi*y)^2*sin(pi*x)*sin(t)^2 + 2*pi*cos(pi*x)*sin(pi*x)^3*sin(2*pi*y)^2*sin(t)^2 - 2*pi*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*x)*sin(pi*y)^2*sin(t)^2;}
+func real f3exact(real t){return  2*pi^2*cos(pi*y)^2*sin(2*pi*x)*sin(t) - ((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*(k*width*((12*pi^3*exp(-2*t)*cos(pi*x)^2*cos(2*pi*y)*sin(2*pi*y))/5 - (108*pi^3*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y))/5) + (pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - ((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*(k*width*((48*pi^3*exp(-2*t)*cos(2*pi*x)^2*cos(2*pi*y)*sin(2*pi*y))/5 - (144*pi^3*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y))/5) + (pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 + (pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 - (4*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - sin(2*pi*x)*sin(pi*y)^2*cos(t) - ((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*(k*width*((24*pi^3*exp(-2*t)*cos(2*pi*x)^2*cos(pi*y)*sin(pi*y))/5 - (36*pi^3*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y))/5) - (2*pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (2*pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10))/5 - (2*pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 1/5)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5 + (2*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 + 3/10)*((3*exp(-2*t)*sin(2*pi*x)^2*sin(2*pi*y)^2)/10 - 7/10))/5) - 6*pi^2*sin(2*pi*x)*sin(pi*y)^2*sin(t) - pi*cos(pi*x)*sin(pi*y)*sin(t) - pi*cos(pi*x)^2*cos(pi*y)*sin(pi*y)*sin(t)^2 + 2*pi*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y)^3*sin(t)^2 - 2*pi*cos(2*pi*x)*sin(pi*x)^2*sin(pi*y)^2*sin(2*pi*y)*sin(t)^2;}
+func real f4exact(real t){return cos(pi*x)*cos(pi*y)*cos(t) + 2*pi^2*cos(pi*x)*cos(pi*y)*sin(t) + pi*cos(pi*x)*sin(2*pi*x)*sin(pi*y)^3*sin(t)^2 - pi*cos(pi*y)*sin(pi*x)^3*sin(2*pi*y)*sin(t)^2 - 2*pi*cos(pi*x)*cos(pi*y)^2*sin(2*pi*x)*sin(pi*y)*sin(t)^2 + 2*pi*cos(pi*x)^2*cos(pi*y)*sin(pi*x)*sin(2*pi*y)*sin(t)^2;}
+func real f5exact(real t){return 2*pi^2*cos(pi*x)*cos(pi*y)*sin(t) - cos(pi*x)*cos(pi*y)*sin(t);}
+
+
+
+func real u1exactdx(real t){return 2*pi*cos(pi*x)*sin(pi*x)*sin(2*pi*y)*sin(t);}
+func real u1exactdy(real t){return 2*pi*cos(2*pi*y)*sin(pi*x)^2*sin(t);}
+func real u2exactdx(real t){return -2*pi*cos(2*pi*x)*sin(pi*y)^2*sin(2*pi*y)*sin(t);}
+func real u2exactdy(real t){return -2*pi*cos(pi*y)*sin(2*pi*x)*sin(pi*y)*sin(t);}
+
+
+func real c1exactdx(real t){return (3*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(2*pi*y)^2)/5;}
+func real c1exactdy(real t){return (6*pi*exp(-2*t)*cos(2*pi*y)*sin(pi*x)^2*sin(2*pi*y))/5;}
+func real c2exactdx(real t){return (6*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(pi*y)^2)/5;}
+func real c2exactdy(real t){return (3*pi*exp(-2*t)*cos(pi*y)*sin(2*pi*x)^2*sin(pi*y))/5;}
+func real c3exactdx(real t){return (6*pi*exp(-2*t)*cos(2*pi*x)*sin(2*pi*x)*sin(2*pi*y)^2)/5;}
+func real c3exactdy(real t){return (6*pi*exp(-2*t)*cos(2*pi*y)*sin(2*pi*x)^2*sin(2*pi*y))/5;}
+
+
+func real rhoeexactdx(real t){return -pi*cos(pi*y)*sin(pi*x)*sin(t);}
+func real rhoeexactdy(real t){return -pi*cos(pi*x)*sin(pi*y)*sin(t);}
+func real psiexactdx(real t){return -pi*cos(pi*y)*sin(pi*x)*sin(t);}
+func real psiexactdy(real t){return -pi*cos(pi*x)*sin(pi*y)*sin(t);}
+
+
+real left = 0.0;
+real right = 1.0;
+real bottom = 0.0;
+real top = 1.0;
+real Tinital = 0.0;
+real Tend = 0.4;
+
+int size = 6;
+
+real[int] Nxarr(size);
+//收敛阶
+real[int] UL2(size-1);
+real[int] UH1(size-1);
+
+real[int] C1L2(size-1);
+real[int] C1H1(size-1);
+real[int] C2L2(size-1);
+real[int] C2H1(size-1);
+real[int] C3L2(size-1);
+real[int] C3H1(size-1);
+
+real[int] PL2(size-1);
+
+real[int] rhoeL2(size-1);
+real[int] rhoeH1(size-1);
+
+real[int] psiL2(size-1);
+real[int] psiH1(size-1);
+
+//误差
+real[int] UL2Error(size);
+real[int] UH1Error(size);
+
+real[int] rhoeL2Error(size);
+real[int] rhoeH1Error(size);
+
+real[int] psiL2Error(size);
+real[int] psiH1Error(size);
+
+real[int] PL2Error(size);
+    
+real[int] C1L2Error(size);
+real[int] C1H1Error(size);
+real[int] C2L2Error(size);
+real[int] C2H1Error(size);
+real[int] C3L2Error(size);
+real[int] C3H1Error(size);
+
+for(int i = 1; i < size; ++i)
+{
+    int Nx = 2*2^(i);
+    int Ny = 2*2^(i);
+    real h = 1.0/Nx;
+    real dt = 0.2*h^2;
+    mesh Th = square(Nx, Ny, [left+(right-left)*x, bottom+(top-bottom)*y]);
+
+    fespace Xh(Th,P1b);//动量方程
+    Xh u1,u2,u1hat,u2hat,v1,v2;
+    Xh f2,f3,u1old,u2old,u1e,u2e;
+    fespace Mh(Th,P1);//CH方程
+    Mh c1,mu1,b1,x1,c2,mu2,b2,x2,c3,mu3,b3,x3;
+    Mh f11,c1old,f12,c2old,f13,c3old;
+    fespace Wh(Th,P1);//电荷、电势
+    Wh rhoe,psi,w,q;
+    Wh f4,f5,rhoeold,psiold,psie;
+    fespace Qh(Th,P1);
+    Qh p,p1,m,pold;
+   
+    macro f(x) (x*(x-0.5)*(x-1))//
+    
+    problem CC11([c1,mu1],[b1,x1])=
+    
+    int2d(Th)(c1*b1/dt)-int2d(Th)(c1old*b1/dt) //(Dtc,b)
+
+    +int2d(Th)(u1old*dx(c1old)*b1+u2old*dy(c1old)*b1) //(u^n * gard c^n+1 ,b)
+    +int2d(Th)(dt*lamada2*3.0*(c1old*c1old)*(dx(mu1)*dx(b1)+dy(mu1)*dy(b1)))
+
+    +int2d(Th)(M*(dx(mu1)*dx(b1)+dy(mu1)*dy(b1))) //M(gard mu,gard b)
+
+    -int2d(Th)(f11*b1)
+
+    +int2d(Th)(mu1*x1) //(mu,x)
+
+    -int2d(Th)(f(c1old)*x1) //(f,x)
+
+    -int2d(Th)(S1*(c1*x1))+int2d(Th)(S1*(c1old*x1)) //S(c1-c1,x)
+
+    -int2d(Th)(k*width*(dx(c1)*dx(x1)+dy(c1)*dy(x1))) //k*width(gard c , gard x);
+    -int2d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x1);
+
+
+    problem CC12([c2,mu2],[b2,x2])=
+    int2d(Th)(c2*b2/dt)-int2d(Th)(c2old*b2/dt) //(Dtc,b)
+
+    +int2d(Th)(u1old*dx(c2old)*b2+u2old*dy(c2old)*b2) //(u^n * gard c^n+1 ,b)
+    +int2d(Th)(dt*lamada2*3.0*(c2old*c2old)*(dx(mu2)*dx(b2)+dy(mu2)*dy(b2)))
+
+    +int2d(Th)(M*(dx(mu2)*dx(b2)+dy(mu2)*dy(b2))) //M(gard mu,gard b)
+
+    -int2d(Th)(f12*b2)
+
+    +int2d(Th)(mu2*x2) //(mu,x)
+
+    -int2d(Th)(f(c2old)*x2) //(f,x)
+
+    -int2d(Th)(S2*(c2*x2))+int2d(Th)(S2*(c2old*x2)) //S(c1-c1,x)
+
+    -int2d(Th)(k*width*(dx(c2)*dx(x2)+dy(c2)*dy(x2))) //k*width(gard c , gard x);
+    -int2d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x2);
+
+
+    problem CC13([c3,mu3],[b3,x3])=
+    int2d(Th)(c3*b3/dt)-int2d(Th)(c3old*b3/dt) //(Dtc,b)
+
+    +int2d(Th)(u1old*dx(c3old)*b3+u2old*dy(c3old)*b3) //(u^n * gard c^n+1 ,b)
+    +int2d(Th)(dt*lamada2*3.0*(c3old*c3old)*(dx(mu3)*dx(b3)+dy(mu3)*dy(b3)))
+
+    +int2d(Th)(M*(dx(mu3)*dx(b3)+dy(mu3)*dy(b3))) //M(gard mu,gard b)
+
+    -int2d(Th)(f13*b3)
+
+    +int2d(Th)(mu3*x3) //(mu,x)
+
+    -int2d(Th)(f(c3old)*x3) //(f,x)
+
+    -int2d(Th)(S3*(c3*x3))+int2d(Th)(S3*(c3old*x3)) //S(c1-c1,x)
+
+    -int2d(Th)(k*width*(dx(c3)*dx(x3)+dy(c3)*dy(x3)))
+    -int2d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x3); //k*width(gard c , gard x);
+
+
+
+    problem CC2([rhoe,psi],[q,w])=
+    int2d(Th)(dx(psi)*dx(w)+dy(psi)*dy(w)) //(epsilon gard psi , gard w)
+            
+    -int2d(Th)(rhoe*w) //(rhoe , w)
+
+    -int2d(Th)(f5*w)
+
+    +int2d(Th)(rhoe*q/dt)-int2d(Th)(rhoeold*q/dt)  //(Dtrhoe , q)
+            
+    +int2d(Th)(u1old*dx(rhoeold)*q+u2old*dy(rhoeold)*q) //(u^n * gard rhoe^n+1 , q)
+    +int2d(Th)(dt*lamada1*(rhoeold*rhoeold)*(dx(psi)*dx(q)+dy(psi)*dy(q)))
+
+    +int2d(Th)((dx(psi)*dx(q)+dy(psi)*dy(q))) //(sigma gard psi , gard q)
+
+    -int2d(Th)(f4*q)
+
+    +on(1,2,3,4,psi=psie);
+
+
+
+    problem CC3([u1hat,u2hat],[v1,v2])=
+    int2d(Th)((u1hat*v1+u2hat*v2)/dt)-int2d(Th)((u1old*v1+u2old*v2)/dt) //(Dtu,v)
+
+    +int2d(Th)(u1old*dx(u1hat)*v1+u2old*dy(u1hat)*v1+u1old*dx(u2hat)*v2+u2old*dy(u2hat)*v2) //(u^n * gard u^n+1 , v)
+
+    +int2d(Th)(dx(pold)*v1+dy(pold)*v2) //(gard p,v)
+
+    +int2d(Th)(lamada2*(c1old*dx(mu1)*v1+c1old*dy(mu1)*v2)) //(c^n * gard mu^n+1 , v) 
+    +int2d(Th)(lamada2*(c2old*dx(mu2)*v1+c2old*dy(mu2)*v2)) //(c^n * gard mu^n+1 , v) 
+    +int2d(Th)(lamada2*(c3old*dx(mu3)*v1+c3old*dy(mu3)*v2)) //(c^n * gard mu^n+1 , v) 
+
+    +int2d(Th)(lamada1*(rhoeold*dx(psi)*v1+rhoeold*dy(psi)*v2)) //(rhoe^n * gard psi^n+1 , v)
+
+    +int2d(Th)(dx(u1hat)*dx(v1)+dy(u1hat)*dy(v1)+dx(u2hat)*dx(v2)+dy(u2hat)*dy(v2)) //(gard u^n+1 , gard v)
+
+    -int2d(Th)(f2*v1+f3*v2)
+
+    +on(1,2,3,4,u1hat=u1e,u2hat=u2e);
+
+
+
+    problem CC4([p],[m])=
+    int2d(Th)(dx(p)*dx(m)+dy(p)*dy(m))
+
+    +int2d(Th)((dx(u1hat)*m+dy(u2hat)*m)/dt)
+
+    -int2d(Th)(dx(pold)*dx(m)+dy(pold)*dy(m));
+
+  
+    real t = Tinital;
+
+    c1old=c1exact(0);c2old=c2exact(0);c3old=c3exact(0);
+    rhoeold=rhoeexact(0); 
+    u1old=u1exact(0);
+    u2old=u2exact(0);
+    psiold=psiexact(0);
+    pold=pexact(0);
+    
+    for (int m = 0;m < Tend/dt; m++)
+    {
+        t = t+dt;
+        f11 = f11exact(t);f12 = f12exact(t);f13 = f13exact(t);
+        f2 = f2exact(t);
+        f3 = f3exact(t);
+        f4 = f4exact(t);
+        f5 = f5exact(t);
+        u1e = u1exact(t);
+        u2e = u2exact(t);
+        psie = psiexact(t);
+
+        
+        CC11;
+        c1old=c1;
+        CC12;
+        c2old=c2;
+        CC13;
+        c3old=c3;
+
+        CC2;
+        rhoeold=rhoe;
+        psiold=psi;
+
+        CC3;
+
+        CC4;
+        
+
+        u1=u1hat-dt*dx(p)+dt*dx(pold);
+        u2=u2hat-dt*dy(p)+dt*dy(pold);
+        
+        pold=p;
+        u1old=u1;
+        u2old=u2;
+         
+        
+      cout<<"----------------------------------"<<endl;
+      cout<<"t="<<t<<endl;   
+    }
+
+    //real t1=dt*ceiling(Tend/dt);
+    int nn = Tend / dt;
+    if (Tend % dt != 0) {
+        nn++;
+    }
+    real t1 = nn * dt;//为了随时间变化
+    cout<<"t1="<<t1<<endl; 
+
+    UL2Error(i) = sqrt(int2d(Th)((u1-u1exact(t1))^2+(u2-u2exact(t1))^2));
+    UH1Error(i) = sqrt(int2d(Th)((dx(u1)-u1exactdx(t1))^2+(dy(u2)-u2exactdy(t1))^2));
+        
+    rhoeL2Error(i)= sqrt(int2d(Th)((rhoe-rhoeexact(t1))^2));
+    rhoeH1Error(i) = sqrt(int2d(Th)((dx(rhoe)-rhoeexactdx(t1))^2+(dy(rhoe)-rhoeexactdy(t1))^2));
+        
+    psiL2Error(i) = sqrt(int2d(Th)((psi-psiexact(t1))^2));
+    psiH1Error(i) = sqrt(int2d(Th)((dx(psi)-psiexactdx(t1))^2+(dy(psi)-psiexactdy(t1))^2));
+
+    C1L2Error(i) = sqrt(int2d(Th)((c1-c1exact(t1))^2));
+    C1H1Error(i) = sqrt(int2d(Th)((dx(c1)-c1exactdx(t1))^2+(dy(c1)-c1exactdy(t1))^2));
+    C2L2Error(i) = sqrt(int2d(Th)((c2-c2exact(t1))^2));
+    C2H1Error(i) = sqrt(int2d(Th)((dx(c2)-c2exactdx(t1))^2+(dy(c2)-c2exactdy(t1))^2));
+    C3L2Error(i) = sqrt(int2d(Th)((c3-c3exact(t1))^2));
+    C3H1Error(i) = sqrt(int2d(Th)((dx(c3)-c3exactdx(t1))^2+(dy(c3)-c3exactdy(t1))^2));
+        
+    p1 = p-int2d(Th)(p); // 归化
+    PL2Error(i) = sqrt(int2d(Th)((p1-pexact(t1))^2));
+  
+    Nxarr(i) = Nx;
+    
+}
+
+cout << "---------------------------------------" << endl;
+cout << "Nx:" << Nxarr << endl;
+cout << "UL^2-Error: " << UL2Error << endl;
+cout << "UH^1-Error: " << UH1Error << endl;
+
+cout << "rhoeL^2-Error: " << rhoeL2Error << endl;
+cout << "rhoeH^1-Error: " << rhoeH1Error << endl;
+
+cout << "psiL^2-Error: " << psiL2Error << endl;
+cout << "psiH^1-Error: " << psiH1Error << endl;
+
+cout << "C1L^2-Error: " << C1L2Error << endl;
+cout << "C1H^1-Error: " << C1H1Error << endl;
+cout << "C2L^2-Error: " << C2L2Error << endl;
+cout << "C2H^1-Error: " << C2H1Error << endl;
+cout << "C3L^2-Error: " << C3L2Error << endl;
+cout << "C3H^1-Error: " << C3H1Error << endl;
+
+cout << "pL^2-Error: " << PL2Error << endl;
+cout << "---------------------------------------" << endl;
+
+
+for (int j = 1; j < size-1; ++j)
+{
+    UL2(j) = log(UL2Error(j)/UL2Error(j+1)) / log(2.0);
+    UH1(j) = log(UH1Error(j)/UH1Error(j+1))/ log(2.0);
+
+    rhoeL2(j) = log(rhoeL2Error(j)/rhoeL2Error(j+1)) / log(2.0);
+    rhoeH1(j) = log(rhoeH1Error(j)/rhoeH1Error(j+1))/ log(2.0);
+
+    psiL2(j) = log(psiL2Error(j)/psiL2Error(j+1)) / log(2.0);
+    psiH1(j) = log(psiH1Error(j)/psiH1Error(j+1))/ log(2.0);
+
+    C1L2(j) = log(C1L2Error(j)/C1L2Error(j+1)) / log(2.0);
+    C1H1(j) = log(C1H1Error(j)/C1H1Error(j+1))/ log(2.0);
+    C2L2(j) = log(C2L2Error(j)/C2L2Error(j+1)) / log(2.0);
+    C2H1(j) = log(C2H1Error(j)/C2H1Error(j+1))/ log(2.0);
+    C3L2(j) = log(C3L2Error(j)/C3L2Error(j+1)) / log(2.0);
+    C3H1(j) = log(C3H1Error(j)/C3H1Error(j+1))/ log(2.0);
+
+    PL2(j) = log(PL2Error(j)/PL2Error(j+1)) / log(2.0);
+    
+}
+cout << "---------------------------------------" << endl;
+cout <<"UL2=" << UL2 << endl; 
+cout <<"UH1=" << UH1 <<  endl;
+cout <<"rhoeL2=" << rhoeL2 <<   endl;
+cout <<"rhoeH1=" << rhoeH1 <<  endl;
+cout <<"psiL2=" << psiL2 << endl; 
+cout <<"psiH1=" << psiH1 <<  endl;
+cout <<"C1L2=" << C1L2 << endl;
+cout <<"C1H1=" << C1H1 <<  endl;
+cout <<"C2L2=" << C2L2 << endl;
+cout <<"C2H1=" << C2H1 <<  endl;
+cout <<"C3L2=" << C3L2 << endl;
+cout <<"C3H1=" << C3H1 <<  endl;
+cout << "pL2=" << PL2 <<  endl;
+cout << "---------------------------------------" << endl;
+
+ofstream err("err_bywdh_quan04.txt");
+
+err<<"Nx" <<"\t"<<"UL^2-Error " <<"\t" << "UH^1-Error "<<"\t" << "rhoeL^2-Error" << "\t"<<"psiL^2-Error"<<"\t" <<"psiH^1-Error"<<"\t" <<"C1L^2-Error "<<"\t" << "C1H^1-Error"<<"\t" <<"C2L^2-Error"<<"\t" <<"C2H^1-Error"<<"\t" <<"C3L^2-Error"<<"\t" <<"C3H^1-Error"<<"\t" <<"pL^2-Error"<<endl;
+
+for (int i = 0; i < size; i++)
+{
+    err <<Nxarr[i] <<"\t" << UL2Error[i] << "\t"<< UH1Error[i] << "\t"<<rhoeL2Error[i]  <<"\t"<<psiL2Error[i]  <<"\t"<<psiH1Error[i]  <<"\t"<<C1L2Error[i]  <<"\t"<<C1H1Error[i]  <<"\t"<<C2L2Error[i]  <<"\t"<<C2H1Error[i]  <<"\t"<<C3L2Error[i]  <<"\t"<<C3H1Error[i]  <<"\t" <<PL2Error[i]<<endl;
+}
+
+err<<"Nx" <<"\t"<<"UL2 " <<"\t" << "UH1 "<<"\t" << "rhoeL2" << "\t"<<"psiL2"<<"\t" <<"psiH1"<<"\t" <<"C1L2 "<<"\t" << "C1H1"<<"\t" <<"C2L2"<<"\t" <<"C2H1"<<"\t" <<"C3L2"<<"\t" <<"C3H1"<<"\t" <<"pL2"<<endl;
+for (int i = 0; i < size-1; i++)
+{
+    err <<Nxarr[i] <<"\t" << UL2[i] << "\t"<< UH1[i] << "\t"<<rhoeL2[i]  <<"\t"<<psiL2[i]  <<"\t"<<psiH1[i]  <<"\t"<<C1L2[i]  <<"\t"<<C1H1[i]  <<"\t"<<C2L2[i]  <<"\t"<<C2H1[i]  <<"\t"<<C3L2[i]  <<"\t"<<C3H1[i]  <<"\t" <<PL2[i]<<endl;
+}
+
