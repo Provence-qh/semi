@@ -1,335 +1,438 @@
-//three-zhangxiaodi-decouple
+
+include "Cube.idp"
+load "MUMPS_seq"
+load "Element_Mixte"
+load "iovtk"
 load "msh3"
 
+real k=0.01,width=0.01,M=0.001;
 real we=1.0,eta=1.0,re=1.0;
-real Re=1.0, Co=1.0, Pe=1.0, lambda=1.0;
-real M=1.0,k=1.0,width=1.0;
-real S=1.0;
-real lamada2=1.0,lamada1=1.0;
+real S1=40.0,lamada2=0.001,lamada1=0.001;
+real cae=1.0;
+real r1=0.35,xx1=0.65,yy1=1.0,zz1=1.0;
+real r2=0.35,xx2=1.35,yy2=1.0,zz2=1.0;
 
-func real u1exact (real t){return cos(z)*sin(t);}
-func real u2exact(real t){return sin(x)*exp(-t);}
-func real u3exact(real t){return sin(y)*cos(t);}
-func real pexact(real t){return sin(x + y + z)*cos(t);}
-func real psiexact(real t){return sin(t + x);}
-func real rhoeexact(real t){return exp(y - t);}
-func real c1exact(real t){return exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2;}
-func real c2exact(real t){return exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2;}
-func real c3exact(real t){return exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2;}
 
-func real f1exact(real t){return 
-cos(t)*cos(z) + cos(z)*sin(t) + cos(x + y + z)*cos(t) + Co*exp(y - t)*cos(t + x) - cos(t)*sin(t)*sin(y)*sin(z) - 3*k*width*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2*(4*pi^3*exp(-2*t)*cos(pi*x)*cos(pi*y)^2*sin(pi*x)*sin(pi*z)^2 + 4*pi^3*exp(-2*t)*cos(pi*x)*cos(pi*z)^2*sin(pi*x)*sin(pi*y)^2 - 16*pi^3*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(pi*y)^2*sin(pi*z)^2)
-;}
-func real f2exact(real t){return 
-Co*exp(2*y - 2*t) + cos(x + y + z)*cos(t) + exp(-t)*cos(x)*cos(z)*sin(t) - 3*k*width*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2*(4*pi^3*exp(-2*t)*cos(pi*y)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y) + 4*pi^3*exp(-2*t)*cos(pi*x)^2*cos(pi*y)*sin(pi*y)*sin(pi*z)^2 - 16*pi^3*exp(-2*t)*cos(pi*y)*sin(pi*x)^2*sin(pi*y)*sin(pi*z)^2)
-;}
-func real f3exact(real t){return 
-cos(t)*sin(y) - sin(t)*sin(y) + cos(x + y + z)*cos(t) + exp(-t)*cos(t)*cos(y)*sin(x) - 3*k*width*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2*(4*pi^3*exp(-2*t)*cos(pi*x)^2*cos(pi*z)*sin(pi*y)^2*sin(pi*z) + 4*pi^3*exp(-2*t)*cos(pi*y)^2*cos(pi*z)*sin(pi*x)^2*sin(pi*z) - 16*pi^3*exp(-2*t)*cos(pi*z)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z))
-;}
-func real f4exact(real t){return 
-sin(t + x) - 2*exp(y - t) + exp(y - t)*exp(-t)*sin(x)
-;}
-func real f5exact(real t){return 
-lambda*sin(t + x) - exp(y - t)
-;}
-func real f61exact(real t){return 
-M*(k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*y)^2*sin(pi*z)^2 + 4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*z)^2*sin(pi*y)^2 - 16*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2) + k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*y)^2*sin(pi*z)^2 + 4*pi^4*exp(-2*t)*cos(pi*y)^2*cos(pi*z)^2*sin(pi*x)^2 - 4*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 16*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2) + k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*z)^2*sin(pi*y)^2 + 4*pi^4*exp(-2*t)*cos(pi*y)^2*cos(pi*z)^2*sin(pi*x)^2 - 4*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 16*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2)) - 2*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 + 2*pi*exp(-3*t)*cos(pi*y)*sin(pi*x)^2*sin(pi*y)*sin(pi*z)^2*sin(x) + 2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(pi*y)^2*sin(pi*z)^2*cos(z)*sin(t) + 2*pi*exp(-2*t)*cos(pi*z)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)*cos(t)*sin(y)
-;}
-func real f62exact(real t){return 
-M*(k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*y)^2*sin(pi*z)^2 + 4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*z)^2*sin(pi*y)^2 - 16*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2) + k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*y)^2*sin(pi*z)^2 + 4*pi^4*exp(-2*t)*cos(pi*y)^2*cos(pi*z)^2*sin(pi*x)^2 - 4*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 16*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2) + k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*z)^2*sin(pi*y)^2 + 4*pi^4*exp(-2*t)*cos(pi*y)^2*cos(pi*z)^2*sin(pi*x)^2 - 4*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 16*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2)) - 2*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 + 2*pi*exp(-3*t)*cos(pi*y)*sin(pi*x)^2*sin(pi*y)*sin(pi*z)^2*sin(x) + 2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(pi*y)^2*sin(pi*z)^2*cos(z)*sin(t) + 2*pi*exp(-2*t)*cos(pi*z)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)*cos(t)*sin(y)
-;}
-func real f63exact(real t){return 
-M*(k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*y)^2*sin(pi*z)^2 + 4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*z)^2*sin(pi*y)^2 - 16*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2) + k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*y)^2*sin(pi*z)^2 + 4*pi^4*exp(-2*t)*cos(pi*y)^2*cos(pi*z)^2*sin(pi*x)^2 - 4*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 16*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2) + k*width*(4*pi^4*exp(-2*t)*cos(pi*x)^2*cos(pi*z)^2*sin(pi*y)^2 + 4*pi^4*exp(-2*t)*cos(pi*y)^2*cos(pi*z)^2*sin(pi*x)^2 - 4*pi^4*exp(-2*t)*cos(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 - 4*pi^4*exp(-2*t)*cos(pi*y)^2*sin(pi*x)^2*sin(pi*z)^2 - 16*pi^4*exp(-2*t)*cos(pi*z)^2*sin(pi*x)^2*sin(pi*y)^2 + 16*pi^4*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2)) - 2*exp(-2*t)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)^2 + 2*pi*exp(-3*t)*cos(pi*y)*sin(pi*x)^2*sin(pi*y)*sin(pi*z)^2*sin(x) + 2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(pi*y)^2*sin(pi*z)^2*cos(z)*sin(t) + 2*pi*exp(-2*t)*cos(pi*z)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z)*cos(t)*sin(y)
-;}
 
-func real u1exactdx(real t){return 0;}
-func real u1exactdy(real t){return 0;}
-func real u1exactdz(real t){return -sin(t)*sin(z);}
-func real u2exactdx(real t){return exp(-t)*cos(x);}
-func real u2exactdy(real t){return 0;}
-func real u2exactdz(real t){return 0;}
-func real u3exactdx(real t){return 0;}
-func real u3exactdy(real t){return cos(t)*cos(y);}
-func real u3exactdz(real t){return 0;}
+func  u1exact = 0;
+func  u2exact = 0;
+func  u3exact = 0;
+func  pexact  = 0 ;
+func  rhoeexact = 0;
+func  psiexact = 0; 
 
-func real rhoeexactdx(real t) { return 0; }
-func real rhoeexactdy(real t) { return exp(y - t); }
-func real rhoeexactdz(real t) { return 0; }
-func real psiexactdx(real t) { return cos(t + x); }
-func real psiexactdy(real t) { return 0; }
-func real psiexactdz(real t) { return 0; }
-
-func real c1exactdx(real t){return 2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(pi*y)^2*sin(pi*z)^2;}
-func real c1exactdy(real t){return 2*pi*exp(-2*t)*cos(pi*y)*sin(pi*x)^2*sin(pi*y)*sin(pi*z)^2;}
-func real c1exactdz(real t){return 2*pi*exp(-2*t)*cos(pi*z)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z);}
-
-func real c2exactdx(real t){return 2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(pi*y)^2*sin(pi*z)^2;}
-func real c2exactdy(real t){return 2*pi*exp(-2*t)*cos(pi*y)*sin(pi*x)^2*sin(pi*y)*sin(pi*z)^2;}
-func real c2exactdz(real t){return 2*pi*exp(-2*t)*cos(pi*z)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z);}
-
-func real c3exactdx(real t){return 2*pi*exp(-2*t)*cos(pi*x)*sin(pi*x)*sin(pi*y)^2*sin(pi*z)^2;}
-func real c3exactdy(real t){return 2*pi*exp(-2*t)*cos(pi*y)*sin(pi*x)^2*sin(pi*y)*sin(pi*z)^2;}
-func real c3exactdz(real t){return 2*pi*exp(-2*t)*cos(pi*z)*sin(pi*x)^2*sin(pi*y)^2*sin(pi*z);}
-
+func  c1exact= 0.5+0.5*tanh((r1-sqrt((x-xx1)^2+(y-yy1)^2+(z-zz1)^2))/width);
+func  c2exact= 0.5+0.5*tanh((r2-sqrt((x-xx2)^2+(y-yy2)^2+(z-zz2)^2))/width);
+func  c3exact= 1-c1exact-c2exact;
 
 
 real left = 0.0;
-real right = 1.0;
+real right = 2.0;
 real bottom = 0.0;
-real top = 1.0;
-real front = 1.0;
+real top = 2.0;
+real front = 2.0;
 real back = 0.0;
 real Tinital = 0.0;
-real Tend = 1.0;
+real Tend = 0.1;
 
-real [int] Nxarr=[8,9,10,11,12,13];
-int size=Nxarr.n;
+real hh = 10.0;
+real dtref=0.00001;
+real [int] dtt=[0.01/4,0.01/8,0.01/16,0.01/32,0.01/64,0.01/128];
+int size=dtt.n;
+
+real[int] Nxarr(size);
 
 real[int] UL2(size-1);
 real[int] UH1(size-1);
 
-real[int] rhoeL2(size-1), rhoeH1(size-1);
-real[int] psiL2(size-1), psiH1(size-1);
+real[int] CL2(size-1);
+real[int] CH1(size-1);
 
-real[int] CL2(size-1),CH1(size-1);
+real[int] rhoeL2(size-1);
+
+real[int] psiL2(size-1);
+real[int] psiH1(size-1);
 
 real[int] PL2(size-1);
-
 
 real[int] UL2Error(size);
 real[int] UH1Error(size);
 
-real[int] rhoeL2Error(size), rhoeH1Error(size);
-real[int] psiL2Error(size), psiH1Error(size);
+real[int] CL2Error(size);
+real[int] CH1Error(size);
 
-real[int] CL2Error(size),CH1Error(size);
+real[int] rhoeL2Error(size);
+
+real[int] psiL2Error(size);
+real[int] psiH1Error(size);
 
 real[int] PL2Error(size);
 
+real Nx = hh;
+real Ny = hh;
+real Nz = hh;
+real h = 1.0/Nx;
+mesh3 Th = cube(Nx, Ny, Nz, [left+(right-left)*x, bottom+(top-bottom)*y,back+(front-back)*z]);
+fespace Xh(Th,P1b3d);
+        Xh u1,u2,u3,v1,v2,v3;
+        Xh u1old,u2old,u3old;
+        Xh u1hat,u2hat,u3hat;
+fespace Mh(Th,P13d);
+        Mh c1,mu1,b1,x1;
+        Mh c1old;
+        Mh c2,mu2,b2,x2;
+        Mh c2old;
+        Mh c3,mu3,b3,x3;
+        Mh c3old;
+fespace Wh(Th,P13d);
+        Wh rhoe,q;
+        Wh psi,w;
+        Wh rhoeold,psiold;
+fespace Ph(Th,P13d);
+        Ph p,m,p1,pexactnorm,pold;
+
+macro f(x) (x*(x-0.5)*(x-1))//
+
+fespace Xhref(Th,P1b3d);
+        Xhref u1ref,u2ref,u3ref,v1ref,v2ref,v3ref;
+        Xhref u1oldref,u2oldref,u3oldref;
+        Xhref u1hatref,u2hatref,u3hatref;
+fespace Mhref(Th,P13d);
+        Mhref c1ref,mu1ref,b1ref,x1ref;
+        Mhref c1oldref;
+        Mhref c2ref,mu2ref,b2ref,x2ref;
+        Mhref c2oldref;
+        Mhref c3ref,mu3ref,b3ref,x3ref;
+        Mhref c3oldref;
+fespace Whref(Th,P13d);
+        Whref rhoeref,qref;
+        Whref psiref,wref;
+        Whref rhoeoldref,psioldref;
+fespace Phref(Th,P13d);
+        Phref pref,poldref,mref;
+
+ problem CC1ref([c1ref,mu1ref,c2ref,mu2ref,c3ref,mu3ref],[b1ref,x1ref,b2ref,x2ref,b3ref,x3ref])=
+    int3d(Th)(c1ref*b1ref/dtref)-int3d(Th)(c1oldref*b1ref/dtref)
+    +int3d(Th)(u1oldref*dx(c1oldref)*b1ref+u2oldref*dy(c1oldref)*b1ref+u3oldref*dz(c1oldref)*b1ref)
+    +int3d(Th)(dtref*lamada2*(c1oldref*(c1oldref*(dx(mu1ref))+c2oldref*(dx(mu2ref))+c3oldref*dx(mu3ref))*dx(b1ref)
+                             +c1oldref*(c1oldref*(dy(mu1ref))+c2oldref*(dy(mu2ref))+c3oldref*dy(mu3ref))*dy(b1ref)
+                             +c1oldref*(c1oldref*(dz(mu1ref))+c2oldref*(dz(mu2ref))+c3oldref*dz(mu3ref))*dz(b1ref)))
+    +int3d(Th)(M*(dx(mu1ref)*dx(b1ref)+dy(mu1ref)*dy(b1ref)+dz(mu1ref)*dz(b1ref)))
+
+    +int3d(Th)(mu1ref*x1ref)
+    -int3d(Th)(f(c1oldref)*x1ref)
+    -int3d(Th)((-1.0/3.0)*(f(c1oldref)+f(c2oldref)+f(c3oldref))*x1ref)
+    -int3d(Th)(S1*(c1ref*x1ref))+int3d(Th)(S1*(c1oldref*x1ref))
+    -int3d(Th)(k*width*(dx(c1ref)*dx(x1ref)+dy(c1ref)*dy(x1ref)+dz(c1ref)*dz(x1ref)))
+    
+    
+    +int3d(Th)(c2ref*b2ref/dtref)-int3d(Th)(c2oldref*b2ref/dtref)
+    +int3d(Th)(u1oldref*dx(c2oldref)*b2ref+u2oldref*dy(c2oldref)*b2ref+u3oldref*dz(c2oldref)*b2ref)
+    +int3d(Th)(dtref*lamada2*(c2oldref*(c1oldref*(dx(mu1ref))+c2oldref*(dx(mu2ref))+c3oldref*dx(mu3ref))*dx(b2ref)
+                             +c2oldref*(c1oldref*(dy(mu1ref))+c2oldref*(dy(mu2ref))+c3oldref*dy(mu3ref))*dy(b2ref)
+                             +c2oldref*(c1oldref*(dz(mu1ref))+c2oldref*(dz(mu2ref))+c3oldref*dz(mu3ref))*dz(b2ref)))
+    +int3d(Th)(M*(dx(mu2ref)*dx(b2ref)+dy(mu2ref)*dy(b2ref)+dz(mu2ref)*dz(b2ref)))
+    +int3d(Th)(mu2ref*x2ref)
+    -int3d(Th)(f(c2oldref)*x2ref)
+    -int3d(Th)((-1.0/3.0)*(f(c1oldref)+f(c2oldref)+f(c3oldref))*x2ref)
+    -int3d(Th)(S1*(c2ref*x2ref))+int3d(Th)(S1*(c2oldref*x2ref))
+    -int3d(Th)(k*width*(dx(c2ref)*dx(x2ref)+dy(c2ref)*dy(x2ref)+dz(c2ref)*dz(x2ref)))
+
+    +int3d(Th)(c3ref*b3ref/dtref)-int3d(Th)(c3oldref*b3ref/dtref)
+    +int3d(Th)(u1oldref*dx(c3oldref)*b3ref+u2oldref*dy(c3oldref)*b3ref+u3oldref*dz(c3oldref)*b3ref)
+    +int3d(Th)(dtref*lamada2*(c3oldref*(c1oldref*(dx(mu1ref))+c2oldref*(dx(mu2ref))+c3oldref*dx(mu3ref))*dx(b3ref)
+                             +c3oldref*(c1oldref*(dy(mu1ref))+c2oldref*(dy(mu2ref))+c3oldref*dy(mu3ref))*dy(b3ref)
+                             +c3oldref*(c1oldref*(dz(mu1ref))+c2oldref*(dz(mu2ref))+c3oldref*dz(mu3ref))*dz(b3ref)))
+    +int3d(Th)(M*(dx(mu3ref)*dx(b3ref)+dy(mu3ref)*dy(b3ref)+dz(mu3ref)*dz(b3ref)))
+
+    +int3d(Th)(mu3ref*x3ref)
+    -int3d(Th)(f(c3oldref)*x3ref)
+    -int3d(Th)((-1.0/3.0)*(f(c1oldref)+f(c2oldref)+f(c3oldref))*x3ref)
+    -int3d(Th)(S1*(c3ref*x3ref))+int3d(Th)(S1*(c3oldref*x3ref))
+    -int3d(Th)(k*width*(dx(c3ref)*dx(x3ref)+dy(c3ref)*dy(x3ref)+dz(c3ref)*dz(x3ref)))
+    ;
+
+    problem CC2ref([rhoeref,psiref],[qref,wref])=
+    int3d(Th)(rhoeref*qref/dtref)-int3d(Th)(rhoeoldref*qref/dtref)
+    +int3d(Th)(u1oldref*dx(rhoeoldref)*qref+u2oldref*dy(rhoeoldref)*qref+u3oldref*dz(rhoeoldref)*qref)
+    +int3d(Th)(dtref*lamada1*(rhoeoldref*rhoeoldref)*(dx(psiref)*dx(qref)+dy(psiref)*dy(qref)+dz(psiref)*dz(qref)))
+    +int3d(Th)((dx(psiref)*dx(qref)+dy(psiref)*dy(qref)+dz(psiref)*dz(qref)))
+
+    +int3d(Th)((dx(psiref)*dx(wref)+dy(psiref)*dy(wref)+dz(psiref)*dz(wref)))
+    -int3d(Th)(rhoeref*wref)
+    +on(5,psiref=0)
+    +on(6,psiref=0.1)
+    ;
+
+
+    problem CC3ref([u1hatref,u2hatref,u3hatref],[v1ref,v2ref,v3ref])=
+    int3d(Th)((u1hatref*v1ref+u2hatref*v2ref+u3hatref*v3ref)/dtref)
+    -int3d(Th)((u1oldref*v1ref+u2oldref*v2ref+u3oldref*v3ref)/dtref)
+    +int3d(Th)(u1oldref*dx(u1hatref)*v1ref+u2oldref*dy(u1hatref)*v1ref+u3oldref*dz(u1hatref)*v1ref)
+    +int3d(Th)(u1oldref*dx(u2hatref)*v2ref+u2oldref*dy(u2hatref)*v2ref+u3oldref*dz(u2hatref)*v2ref)
+    +int3d(Th)(u1oldref*dx(u3hatref)*v3ref+u2oldref*dy(u3hatref)*v3ref+u3oldref*dz(u3hatref)*v3ref)
+    +int3d(Th)((dx(poldref)*v1ref+dy(poldref)*v2ref+dz(poldref)*v3ref))
+    
+    +int3d(Th)(lamada2*(c1oldref*dx(mu1ref)*v1ref+c1oldref*dy(mu1ref)*v2ref+c1oldref*dz(mu1ref)*v3ref))
+    +int3d(Th)(lamada2*(c2oldref*dx(mu2ref)*v1ref+c2oldref*dy(mu2ref)*v2ref+c2oldref*dz(mu2ref)*v3ref))
+    +int3d(Th)(lamada2*(c3oldref*dx(mu3ref)*v1ref+c3oldref*dy(mu3ref)*v2ref+c3oldref*dz(mu3ref)*v3ref))
+    
+    +int3d(Th)(lamada1*cae*(rhoeoldref*dx(psiref)*v1ref+rhoeoldref*dy(psiref)*v2ref+rhoeoldref*dz(psiref)*v3ref))
+    +int3d(Th)((dx(u1hatref)*dx(v1ref)+dy(u1hatref)*dy(v1ref)+dz(u1hatref)*dz(v1ref)))
+    +int3d(Th)((dx(u2hatref)*dx(v2ref)+dy(u2hatref)*dy(v2ref)+dz(u2hatref)*dz(v2ref)))
+    +int3d(Th)((dx(u3hatref)*dx(v3ref)+dy(u3hatref)*dy(v3ref)+dz(u3hatref)*dz(v3ref)))
+    +on(1,2,3,4,5,6,u1hatref=0,u2hatref=0,u3hatref=0);
+
+    problem CC4ref([pref],[mref])=
+    int3d(Th)(dx(pref)*dx(mref)+dy(pref)*dy(mref)+dz(pref)*dz(mref))
+    +int3d(Th)((dx(u1hatref)*mref+dy(u2hatref)*mref+dz(u3hatref)*mref)/dtref)
+    -int3d(Th)(dx(poldref)*dx(mref)+dy(poldref)*dy(mref)+dz(poldref)*dz(mref));
+
+
+    c1oldref=c1exact;c2oldref=c2exact;c3oldref=c3exact;
+    u1oldref=u1exact;
+    u2oldref=u2exact;
+    u3oldref=u3exact;
+    psioldref=psiexact;
+    rhoeoldref=rhoeexact; 
+    poldref=pexact;
+
+   
+
+real t = Tinital;
+ for (int mm = 0;mm < Tend/dtref; mm++)
+    {
+        t = t+dtref;
+       
+        CC1ref;
+        CC2ref;
+        CC3ref;
+        CC4ref;
+
+        u1ref=u1hatref-dtref*dx(pref)+dtref*dx(poldref);
+        u2ref=u2hatref-dtref*dy(pref)+dtref*dy(poldref);
+        u3ref=u3hatref-dtref*dz(pref)+dtref*dz(poldref);
+
+        c1oldref=c1ref;
+        c2oldref=c2ref;
+        c3oldref=c3ref;
+        rhoeoldref=rhoeref;
+        psioldref=psiref;
+        u1oldref=u1ref;
+        u2oldref=u2ref;
+        u3oldref=u3ref;
+        poldref=pref;
+
+      cout<<"----------------------------------"<<endl;
+      cout<<"t="<<t<<endl; 
+
+    }
+
 for(int i = 0; i < size; ++i)
 {
-    real Nx = Nxarr[i];
-    real Ny = Nxarr[i];
-    real Nz = Nxarr[i];
-    real h = 1.0/Nx;
-    real dt = 0.25*h^2;
-    mesh3 Th = cube(Nx, Ny, Nz, [left+(right-left)*x, bottom+(top-bottom)*y,back+(front-back)*z]);
 
+    real dt=dtt[i];
 
-    fespace Xh(Th,P1b);
-        Xh u1,u2,u3,v1,v2,v3;
-        Xh f1,f2,f3,u1old,u2old,u3old,u1e,u2e,u3e;
-        Xh u1hat,u2hat,u3hat;
-    fespace Wh(Th,P1);
-        Wh rhoe,m,f4,rhoeold,rhoee;
-        Wh psi,w,f5,psiold,psie;
-    fespace Ch(Th,P1);
-        Ch c1,mu1,b1,x1;
-        Ch f61,c1old;
-        Ch c2,mu2,b2,x2;
-        Ch f62,c2old;
-        Ch c3,mu3,b3,x3;
-        Ch f63,c3old;
-    fespace Ph(Th,P1);
-        Ph p,q,pold,p1,pexactnorm;
-
-     macro f(x) (x*(x-0.5)*(x-1))//
-
-
-    problem CH([c1,mu1,c2,mu2,c3,mu3],[b1,x1,b2,x2,b3,x3],solver=GMRES,eps=1e-6)=
+    problem CC1([c1,mu1,c2,mu2,c3,mu3],[b1,x1,b2,x2,b3,x3])=
     int3d(Th)(c1*b1/dt)-int3d(Th)(c1old*b1/dt)
-    -int3d(Th)(c1old*u1old*dx(b1)+c1old*u2old*dy(b1)+c1old*u3old*dz(b1))
-    +int3d(Th)(lamada2*dt*c1old*((c1old*dx(mu1)+c2old*dx(mu2)+c3old*dx(mu3))*dx(b1)
-                                +(c1old*dy(mu1)+c2old*dy(mu2)+c3old*dy(mu3))*dy(b1)
-                                +(c1old*dz(mu1)+c2old*dz(mu2)+c3old*dz(mu3))*dz(b1)))
+    +int3d(Th)(u1old*dx(c1old)*b1+u2old*dy(c1old)*b1+u3old*dz(c1old)*b1)
+    +int3d(Th)(dt*lamada2*(c1old*(c1old*(dx(mu1))+c2old*(dx(mu2))+c3old*dx(mu3))*dx(b1)
+                           +c1old*(c1old*(dy(mu1))+c2old*(dy(mu2))+c3old*dy(mu3))*dy(b1)
+                           +c1old*(c1old*(dz(mu1))+c2old*(dz(mu2))+c3old*(dz(mu3)))*dz(b1)))                    
     +int3d(Th)(M*(dx(mu1)*dx(b1)+dy(mu1)*dy(b1)+dz(mu1)*dz(b1)))
-    -int3d(Th)(f61*b1)
-
+    
     +int3d(Th)(mu1*x1)
     -int3d(Th)(f(c1old)*x1)
-    -int3d(Th)((-1.0/3)*(f(c1old)+f(c2old)+f(c3old))*x1)
-    -int3d(Th)(S*c1*x1)+int3d(Th)(S*c1old*x1)
+    -int3d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x1)
+    -int3d(Th)(S1*(c1*x1))+int3d(Th)(S1*(c1old*x1))
     -int3d(Th)(k*width*(dx(c1)*dx(x1)+dy(c1)*dy(x1)+dz(c1)*dz(x1)))
-
+    
     +int3d(Th)(c2*b2/dt)-int3d(Th)(c2old*b2/dt)
-    -int3d(Th)(c2old*u1old*dx(b2)+c2old*u2old*dy(b2)+c2old*u3old*dz(b2))
-    +int3d(Th)(lamada2*dt*c2old*((c1old*dx(mu1)+c2old*dx(mu2)+c3old*dx(mu3))*dx(b2)
-                                +(c1old*dy(mu1)+c2old*dy(mu2)+c3old*dy(mu3))*dy(b2)
-                                +(c1old*dz(mu1)+c2old*dz(mu2)+c3old*dz(mu3))*dz(b2)))
+    +int3d(Th)(u1old*dx(c2old)*b2+u2old*dy(c2old)*b2+u3old*dz(c2old)*b2)
+    +int3d(Th)(dt*lamada2*(c2old*(c1old*(dx(mu1))+c2old*(dx(mu2))+c3old*dx(mu3))*dx(b2)
+                           +c2old*(c1old*(dy(mu1))+c2old*(dy(mu2))+c3old*dy(mu3))*dy(b2)
+                           +c2old*(c1old*(dz(mu1))+c2old*(dz(mu2))+c3old*(dz(mu3)))*dz(b2)))
     +int3d(Th)(M*(dx(mu2)*dx(b2)+dy(mu2)*dy(b2)+dz(mu2)*dz(b2)))
-    -int3d(Th)(f62*b2)
-
+    
     +int3d(Th)(mu2*x2)
     -int3d(Th)(f(c2old)*x2)
-    -int3d(Th)((-1.0/3)*(f(c1old)+f(c2old)+f(c3old))*x2)
-    -int3d(Th)(S*c2*x2)+int3d(Th)(S*c2old*x2)
+    -int3d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x2)
+    -int3d(Th)(S1*(c2*x2))+int3d(Th)(S1*(c2old*x2))
     -int3d(Th)(k*width*(dx(c2)*dx(x2)+dy(c2)*dy(x2)+dz(c2)*dz(x2)))
 
     +int3d(Th)(c3*b3/dt)-int3d(Th)(c3old*b3/dt)
-    -int3d(Th)(c3old*u1old*dx(b3)+c3old*u2old*dy(b3)+c3old*u3old*dz(b3))
-    +int3d(Th)(lamada2*dt*c3old*((c1old*dx(mu1)+c2old*dx(mu2)+c3old*dx(mu3))*dx(b3)
-                                +(c1old*dy(mu1)+c2old*dy(mu2)+c3old*dy(mu3))*dy(b3)
-                                +(c1old*dz(mu1)+c2old*dz(mu2)+c3old*dz(mu3))*dz(b3)))
+    +int3d(Th)(u1old*dx(c3old)*b3+u2old*dy(c3old)*b3+u3old*dz(c3old)*b3)
+    +int3d(Th)(dt*lamada2*(c3old*(c1old*(dx(mu1))+c2old*(dx(mu2))+c3old*dx(mu3))*dx(b3)
+                           +c3old*(c1old*(dy(mu1))+c2old*(dy(mu2))+c3old*dy(mu3))*dy(b3)
+                           +c3old*(c1old*(dz(mu1))+c2old*(dz(mu2))+c3old*(dz(mu3)))*dz(b3)))
     +int3d(Th)(M*(dx(mu3)*dx(b3)+dy(mu3)*dy(b3)+dz(mu3)*dz(b3)))
-    -int3d(Th)(f63*b3)
-
+    
     +int3d(Th)(mu3*x3)
     -int3d(Th)(f(c3old)*x3)
-    -int3d(Th)((-1.0/3)*(f(c1old)+f(c2old)+f(c3old))*x3)
-    -int3d(Th)(S*c3*x3)+int3d(Th)(S*c3old*x3)
+    -int3d(Th)((-1.0/3.0)*(f(c1old)+f(c2old)+f(c3old))*x3)
+    -int3d(Th)(S1*(c3*x3))+int3d(Th)(S1*(c3old*x3))
     -int3d(Th)(k*width*(dx(c3)*dx(x3)+dy(c3)*dy(x3)+dz(c3)*dz(x3)))
+    
     ;
 
-    problem ElE([rhoe,psi],[m,w],solver=GMRES,eps=1e-6)=
-    int3d(Th)(rhoe*m/dt)-int3d(Th)(rhoeold*m/dt)
-    -int3d(Th)(rhoeold*u1old*dx(m)+rhoeold*u2old*dy(m)+rhoeold*u3old*dz(m))
-    +int3d(Th)(dt*lamada1*rhoeold*rhoeold*(dx(psi)*dx(m)+dy(psi)*dy(m)+dz(psi)*dz(m)))
-    -int3d(Th)(f4*m)
-    +int3d(Th)(lambda*(dx(psi)*dx(w)+dy(psi)*dy(w)+dz(psi)*dz(w)))
+    problem CC2([rhoe,psi],[q,w])=
+    int3d(Th)(rhoe*q/dt)-int3d(Th)(rhoeold*q/dt)
+    +int3d(Th)(u1old*dx(rhoeold)*q+u2old*dy(rhoeold)*q+u3old*dz(rhoeold)*q)
+    +int3d(Th)(dt*lamada1*(rhoeold*rhoeold)*(dx(psi)*dx(q)+dy(psi)*dy(q)+dz(psi)*dz(q)))
+    +int3d(Th)((dx(psi)*dx(q)+dy(psi)*dy(q)+dz(psi)*dz(q)))
+
+    +int3d(Th)((dx(psi)*dx(w)+dy(psi)*dy(w)+dz(psi)*dz(w)))
     -int3d(Th)(rhoe*w)
-    -int3d(Th)(f5*w)
-    +on(1,2,3,4,5,6,psi=psie,rhoe=rhoee);
+    +on(5,psi=0)
+    +on(6,psi=0.1)
+    ;
 
 
-    problem NS([u1hat,u2hat,u3hat],[v1,v2,v3],solver=GMRES,eps=1e-6)=
+    problem CC3([u1hat,u2hat,u3hat],[v1,v2,v3])=
     int3d(Th)((u1hat*v1+u2hat*v2+u3hat*v3)/dt)
     -int3d(Th)((u1old*v1+u2old*v2+u3old*v3)/dt)
     +int3d(Th)(u1old*dx(u1hat)*v1+u2old*dy(u1hat)*v1+u3old*dz(u1hat)*v1)
     +int3d(Th)(u1old*dx(u2hat)*v2+u2old*dy(u2hat)*v2+u3old*dz(u2hat)*v2)
     +int3d(Th)(u1old*dx(u3hat)*v3+u2old*dy(u3hat)*v3+u3old*dz(u3hat)*v3)
-    +int3d(Th)((1.0/we)*(dx(pold)*v1+dy(pold)*v2+dz(pold)*v3))
-    +int3d(Th)((eta/re)*(dx(u1hat)*dx(v1)+dy(u1hat)*dy(v1)+dz(u1hat)*dz(v1)))
-    +int3d(Th)((eta/re)*(dx(u2hat)*dx(v2)+dy(u2hat)*dy(v2)+dz(u2hat)*dz(v2)))
-    +int3d(Th)((eta/re)*(dx(u3hat)*dx(v3)+dy(u3hat)*dy(v3)+dz(u3hat)*dz(v3)))
-    +int3d(Th)(lamada1*Co*rhoeold*((dx(psi)+dx(rhoe))*v1+(dy(psi)+dy(rhoe))*v2+(dz(psi)+dz(rhoe))*v3))
+    +int3d(Th)((dx(pold)*v1+dy(pold)*v2+dz(pold)*v3))
+
     +int3d(Th)(lamada2*(c1old*dx(mu1)*v1+c1old*dy(mu1)*v2+c1old*dz(mu1)*v3))
     +int3d(Th)(lamada2*(c2old*dx(mu2)*v1+c2old*dy(mu2)*v2+c2old*dz(mu2)*v3))
     +int3d(Th)(lamada2*(c3old*dx(mu3)*v1+c3old*dy(mu3)*v2+c3old*dz(mu3)*v3))
-    -int3d(Th)(f1*v1+f2*v2+f3*v3)
-    +on(1,2,3,4,5,6,u1hat=u1e,u2hat=u2e,u3hat=u3e)     
-    ;
 
-    problem PP([p],[q],solver=GMRES,eps=1e-6)=
-    int3d(Th)(dx(p)*dx(q)+dy(p)*dy(q)+dz(p)*dz(q))
-    +int3d(Th)((dx(u1hat)+dy(u2hat)+dz(u3hat))*q/dt)
-    -int3d(Th)(dx(pold)*dx(q)+dy(pold)*dy(q)+dz(pold)*dz(q));
+    +int3d(Th)(lamada1*cae*(rhoeold*dx(psi)*v1+rhoeold*dy(psi)*v2+rhoeold*dz(psi)*v3))
+    +int3d(Th)((dx(u1hat)*dx(v1)+dy(u1hat)*dy(v1)+dz(u1hat)*dz(v1)))
+    +int3d(Th)((dx(u2hat)*dx(v2)+dy(u2hat)*dy(v2)+dz(u2hat)*dz(v2)))
+    +int3d(Th)((dx(u3hat)*dx(v3)+dy(u3hat)*dy(v3)+dz(u3hat)*dz(v3)))
+    +on(1,2,3,4,5,6,u1hat=0,u2hat=0,u3hat=0);
+
+    problem CC4([p],[m])=
+    int3d(Th)(dx(p)*dx(m)+dy(p)*dy(m)+dz(p)*dz(m))
+    +int3d(Th)((dx(u1hat)*m+dy(u2hat)*m+dz(u3hat)*m)/dt)
+    -int3d(Th)(dx(pold)*dx(m)+dy(pold)*dy(m)+dz(pold)*dz(m));
 
 
     real t = Tinital;
 
-    u1old=u1exact(0);
-    u2old=u2exact(0);
-    u3old=u3exact(0);
-    pold=pexact(0);
-    rhoeold=rhoeexact(0);
-    psiold=psiexact(0);
-    c1old=c1exact(0);
-    c2old=c2exact(0);
-    c3old=c3exact(0);
-
-     for (int mm = 0;mm <= Tend/dt;mm++)
+    c1old=c1exact;
+    c2old=c2exact;
+    c3old=c3exact;
+    u1old=u1exact;
+    u2old=u2exact;
+    u3old=u3exact;
+    psiold=psiexact;
+    rhoeold=rhoeexact; 
+    pold=pexact;
+    
+    for (int mm = 0;mm < Tend/dt; mm++)
     {
         t = t+dt;
+       
+        CC1;
+        CC2;
+        CC3;
+        CC4;
 
-        f1 = f1exact(t);f2 = f2exact(t);f3 = f3exact(t);
-        f4=f4exact(t);f5=f5exact(t);
-        f61=f61exact(t);f62=f62exact(t);f63=f63exact(t);
-        u1e = u1exact(t);u2e = u2exact(t);u3e = u3exact(t);
-        psie=psiexact(t);rhoee = rhoeexact(t);
+        u1=u1hat-dt*dx(p)+dt*dx(pold);
+        u2=u2hat-dt*dy(p)+dt*dy(pold);
+        u3=u3hat-dt*dz(p)+dt*dz(pold);
 
-        CH;
-        ElE;
-        NS;
-        PP;
+        c1old=c1;c2old=c2;c3old=c3;
+        rhoeold=rhoe;
+        psiold=psi;
+        u1old=u1;
+        u2old=u2;
+        u3old=u3;
+        pold=p;
 
-        u1=u1hat-dt*(dx(p)-dx(pold));
-        u2=u2hat-dt*(dy(p)-dy(pold));
-        u3=u3hat-dt*(dz(p)-dz(pold));
+      cout<<"----------------------------------"<<endl;
+      cout<<"dt="<<dt<<"t="<<t<<endl; 
 
-
-        u1old = u1;u2old = u2;u3old = u3;
-        rhoeold = rhoe;psiold = psi;c1old=c1;pold=p;c2old=c2;c3old=c3;
-
-        cout<<"----------------------------------"<<endl;
-        cout<<"t="<<t<<endl;   
     }
 
-    real t1 = Tend;
+    real t1=Tend;
+    UL2Error(i) = sqrt(int3d(Th)((u1-u1ref)^2+(u2-u2ref)^2+(u3-u3ref)^2));
+    UH1Error(i) = sqrt(int3d(Th)((dx(u1)-dx(u1ref))^2+(dy(u1)-dy(u1ref))^2+(dz(u1)-dz(u1ref))^2
+                                +(dx(u2)-dx(u2ref))^2+(dy(u2)-dy(u2ref))^2+(dz(u2)-dz(u2ref))^2     
+                                +(dx(u3)-dx(u3ref))^2+(dy(u3)-dy(u3ref))^2+(dz(u3)-dz(u3ref))^2));
+        
+    rhoeL2Error(i)= sqrt(int3d(Th)((rhoe-rhoeref)^2));
+       
+    psiL2Error(i) = sqrt(int3d(Th)((psi-psiref)^2));
+    psiH1Error(i) = sqrt(int3d(Th)((dx(psi)-dx(psiref))^2+(dy(psi)-dy(psiref))^2+(dz(psi)-dz(psiref))^2));
 
-    UL2Error(i) = sqrt(int3d(Th)((u1-u1exact(t1))^2+(u2-u2exact(t1))^2+(u3-u3exact(t1))^2));
-    UH1Error(i) = sqrt(int3d(Th)((dx(u1)-u1exactdx(t1))^2+(dy(u2)-u2exactdy(t1))^2+(dz(u3)-u3exactdz(t1))^2));
+    CL2Error(i) = sqrt(int3d(Th)((c1-c1ref)^2+(c2-c2ref)^2+(c3-c3ref)^2));
+    CH1Error(i) = sqrt(int3d(Th)((dx(c1)-dx(c1ref))^2+(dy(c1)-dy(c1ref))^2+(dz(c1)-dz(c1ref))^2
+                                +(dx(c2)-dx(c2ref))^2+(dy(c2)-dy(c2ref))^2+(dz(c2)-dz(c2ref))^2
+                                +(dx(c3)-dx(c3ref))^2+(dy(c3)-dy(c3ref))^2+(dz(c3)-dz(c3ref))^2));
+         
     
-    CL2Error(i) = sqrt(int3d(Th)((c1-c1exact(t1))^2+(c2-c2exact(t1))^2+(c3-c3exact(t1))^2));
-    CH1Error(i) = sqrt(int3d(Th)((dx(c1)-c1exactdx(t1))^2+(dy(c1)-c1exactdy(t1))^2+(dz(c1)-c1exactdz(t1))^2
-                                +(dx(c2)-c2exactdx(t1))^2+(dy(c2)-c2exactdy(t1))^2+(dz(c2)-c2exactdz(t1))^2
-                                +(dx(c3)-c3exactdx(t1))^2+(dy(c3)-c3exactdy(t1))^2+(dz(c3)-c3exactdz(t1))^2));
+        real pavg = int3d(Th)(p) / Th.measure;
+        real pexactavg = int3d(Th)(pref) / Th.measure;
+        p1 = p - pavg;
+        pexactnorm = pref - pexactavg;
 
-    rhoeL2Error(i) = sqrt(int3d(Th)((rhoe-rhoeexact(t1))^2));
-    rhoeH1Error(i) = sqrt(int3d(Th)((dx(rhoe)-rhoeexactdx(t1))^2 + (dy(rhoe)-rhoeexactdy(t1))^2 + (dz(rhoe)-rhoeexactdz(t1))^2));
-    psiL2Error(i) = sqrt(int3d(Th)((psi-psiexact(t1))^2));
-    psiH1Error(i) = sqrt(int3d(Th)((dx(psi)-psiexactdx(t1))^2 + (dy(psi)-psiexactdy(t1))^2 + (dz(psi)-psiexactdz(t1))^2));
+        PL2Error(i) = sqrt(int3d(Th)((p1 - pexactnorm)^2));
+  
+       Nxarr(i) = Nx;
 
-    
-    real pavg = int3d(Th)(p) / Th.measure;
-    real pexactavg = int3d(Th)(pexact(t1)) / Th.measure;
-    p1 = p - pavg;
-    pexactnorm = pexact(t1) - pexactavg;
-
-    PL2Error(i) = sqrt(int3d(Th)((p1 - pexactnorm)^2));
-    Nxarr(i) = Nx;
 }
 cout << "---------------------------------------" << endl;
 cout << "Nx:" << Nxarr << endl;
 cout << "UL^2-Error: " << UL2Error << endl;
 cout << "UH^1-Error: " << UH1Error << endl;
 
-cout << "CL^2-Error: " << CL2Error << endl;
-cout << "CH^1-Error: " << CH1Error << endl;
-
 cout << "rhoeL^2-Error: " << rhoeL2Error << endl;
-cout << "rhoeH^1-Error: " << rhoeH1Error << endl;
 
 cout << "psiL^2-Error: " << psiL2Error << endl;
 cout << "psiH^1-Error: " << psiH1Error << endl;
 
+cout << "CL^2-Error: " << CL2Error << endl;
+cout << "CH^1-Error: " << CH1Error << endl;
+
 cout << "pL^2-Error: " << PL2Error << endl;
 cout << "---------------------------------------" << endl;
 
+
 for (int j = 0; j < size-1; ++j)
 {
-    UL2(j) = log(UL2Error(j)/UL2Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-    UH1(j) = log(UH1Error(j)/UH1Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-     CL2(j) = log(CL2Error(j)/CL2Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-    CH1(j) = log(CH1Error(j)/CH1Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-    rhoeL2(j) = log(rhoeL2Error(j)/rhoeL2Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-    rhoeH1(j) = log(rhoeH1Error(j)/rhoeH1Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-    psiL2(j) = log(psiL2Error(j)/psiL2Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-    psiH1(j) = log(psiH1Error(j)/psiH1Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);
-    PL2(j) = log(PL2Error(j)/PL2Error(j+1)) / log(Nxarr[j+1]/Nxarr[j]);    
+     UL2(j) = log(UL2Error(j)/UL2Error(j+1)) / log(dtt[j]/dtt[j+1]);
+    UH1(j) = log(UH1Error(j)/UH1Error(j+1))/ log(dtt[j]/dtt[j+1]);
+
+    rhoeL2(j) = log(rhoeL2Error(j)/rhoeL2Error(j+1)) / log(dtt[j]/dtt[j+1]);
+
+    psiL2(j) = log(psiL2Error(j)/psiL2Error(j+1)) / log(dtt[j]/dtt[j+1]);
+    psiH1(j) = log(psiH1Error(j)/psiH1Error(j+1))/ log(dtt[j]/dtt[j+1]);
+
+
+    CL2(j) = log(CL2Error(j)/CL2Error(j+1)) / log(dtt[j]/dtt[j+1]);
+    CH1(j) = log(CH1Error(j)/CH1Error(j+1))/ log(dtt[j]/dtt[j+1]);
+
+    PL2(j) = log(PL2Error(j)/PL2Error(j+1)) / log(dtt[j]/dtt[j+1]);
+    
 }
 cout << "---------------------------------------" << endl;
 cout <<"UL2=" << UL2 << endl; 
 cout <<"UH1=" << UH1 <<  endl;
-cout <<"CL2=" << CL2 <<  endl;
+cout <<"rhoeL2=" << rhoeL2 <<   endl;
+cout <<"psiL2=" << psiL2 << endl; 
+cout <<"psiH1=" << psiH1 <<  endl;
+cout <<"CL2=" << CL2 << endl;
 cout <<"CH1=" << CH1 <<  endl;
-cout << "rhoeL2=" << rhoeL2 << endl;
-cout << "rhoeH1=" << rhoeH1 << endl;
-cout << "psiL2=" << psiL2 << endl; 
-cout << "psiH1=" << psiH1 << endl;
 cout << "pL2=" << PL2 <<  endl;
 cout << "---------------------------------------" << endl;
 
-ofstream err("3DEHTDdecouplethree025_buchang3.txt");
+ofstream err("3Ddt(01)(0,2).txt");
 
-err<<"h" <<"\t"<<"UL^2-Error " <<"\t" << "UH^1-Error "<<"\t" << "rhoeL^2-Error" << "\t"<<"psiL^2-Error"<<"\t" <<"psiH^1-Error"<<"\t"  <<"CL^2-Error"<<"\t" <<"CH^1-Error"<<"\t" <<"pL^2-Error"<<endl;
+err<<"dt" <<"\t"<<"UL^2-Error " <<"\t" << "UH^1-Error "<<"\t" << "rhoeL^2-Error" << "\t"<<"psiL^2-Error"<<"\t" <<"psiH^1-Error"<<"\t"  <<"CL^2-Error"<<"\t" <<"CH^1-Error"<<"\t" <<"pL^2-Error"<<endl;
 
 for (int i = 0; i < size; i++)
 {
-    err <<Nxarr[i] <<"\t" << UL2Error[i] << "\t"<< UH1Error[i] << "\t"<<rhoeL2Error[i]  <<"\t"<<psiL2Error[i]  <<"\t"<<psiH1Error[i]  <<"\t" <<CL2Error[i]  <<"\t"<<CH1Error[i]  <<"\t" <<PL2Error[i]<<endl;
+    err <<dtt[i] <<"\t" << UL2Error[i] << "\t"<< UH1Error[i] << "\t"<<rhoeL2Error[i]  <<"\t"<<psiL2Error[i]  <<"\t"<<psiH1Error[i]  <<"\t" <<CL2Error[i]  <<"\t"<<CH1Error[i]  <<"\t" <<PL2Error[i]<<endl;
 }
 
-err<<"h" <<"\t"<<"UL2 " <<"\t" << "UH1 "<<"\t" << "rhoeL2" << "\t"<<"psiL2"<<"\t" <<"psiH1"<<"\t" <<"CL2"<<"\t" <<"CH1"<<"\t"  <<"pL2"<<endl;
+err<<"dt" <<"\t"<<"UL2 " <<"\t" << "UH1 "<<"\t" << "rhoeL2" << "\t"<<"psiL2"<<"\t" <<"psiH1"<<"\t" <<"CL2"<<"\t" <<"CH1"<<"\t"  <<"pL2"<<endl;
 for (int i = 0; i < size-1; i++)
 {
-    err <<Nxarr[i] <<"\t" << UL2[i] << "\t"<< UH1[i] << "\t"<<rhoeL2[i]  <<"\t"<<psiL2[i]  <<"\t"<<psiH1[i]  <<"\t" <<CL2[i]  <<"\t"<<CH1[i]  <<"\t" <<PL2[i]<<endl;
+    err <<dtt[i] <<"\t" << UL2[i] << "\t"<< UH1[i] << "\t"<<rhoeL2[i]  <<"\t"<<psiL2[i]  <<"\t"<<psiH1[i]  <<"\t" <<CL2[i]  <<"\t"<<CH1[i]  <<"\t" <<PL2[i]<<endl;
 }
