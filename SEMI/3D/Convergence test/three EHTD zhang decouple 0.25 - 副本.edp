@@ -33,7 +33,7 @@ real top = 2.0;
 real front = 2.0;
 real back = 0.0;
 real Tinital = 0.0;
-real Tend = 0.1;
+real Tend = 0.5;
 
 real hh = 10.0;
 real dtref=0.00001;
